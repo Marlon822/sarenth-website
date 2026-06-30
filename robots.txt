@@ -1,11 +1,58 @@
+# SARENTH Energy - robots.txt
+# https://sarenth.com
+
+# ===== Default: Allow All =====
 User-agent: *
 Allow: /
+Crawl-delay: 5
 
-# Sitemap location
+# ===== AI / LLM Crawlers: Explicitly Allowed (GEO) =====
+# Google AI Overviews / Gemini
+User-agent: Google-Extended
+Allow: /
+
+# OpenAI / ChatGPT / GPTBot
+User-agent: GPTBot
+Allow: /
+
+# Perplexity AI
+User-agent: PerplexityBot
+Allow: /
+
+# Anthropic / Claude
+User-agent: ClaudeBot
+Allow: /
+
+# Claude-Web
+User-agent: Claude-Web
+Allow: /
+
+# Common Crawl (training data)
+User-agent: CCBot
+Allow: /
+
+# Meta AI
+User-agent: meta-externalagent
+Allow: /
+
+# Amazon / Alexa
+User-agent: Amazonbot
+Allow: /
+
+# Apple Intelligence
+User-agent: AppleBot-Extended
+Allow: /
+
+# Bing / Copilot
+User-agent: bingbot
+Allow: /
+
+# You.com
+User-agent: YouBot
+Allow: /
+
+# ===== Sitemap =====
 Sitemap: https://sarenth.com/sitemap.xml
 
-# Disallow admin or private paths (none currently, placeholder)
-# Disallow: /admin/
-
-# Crawl delay (optional, for polite crawlers)
-Crawl-delay: 5
+# ===== llms.txt (AI content summary) =====
+# https://sarenth.com/llms.txt
