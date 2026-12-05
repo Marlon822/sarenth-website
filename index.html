@@ -500,45 +500,36 @@
     .dash-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(180,210,240,0.7); }
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #00e676; animation: pulse-dot 2s infinite; }
     @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
-    .dash-body { padding: 24px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: start; }
-    .battery-main { text-align: center; }
-    .battery-visual { position: relative; margin-bottom: 16px; }
-    /* ===== 横向电池造型（参照经典电池图标） ===== */
-    .battery-flex { display: flex; align-items: center; }
+    .dash-body { padding: 24px; display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; }
+    .battery-main { text-align: center; display: flex; flex-direction: column; }
+    .battery-visual { position: relative; margin-bottom: 18px; flex: 1; display: flex; justify-content: center; min-height: 240px; }
+    /* ===== 竖版电池 + 横条电量 ===== */
+    .battery-flex { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 185px; }
+    .battery-cap {
+      width: 44px; height: 12px; margin-bottom: 5px; flex-shrink: 0;
+      background: linear-gradient(180deg, #00e676, #00c853);
+      border-radius: 7px 7px 0 0;
+      box-shadow: 0 0 14px rgba(0, 230, 118, 0.35);
+    }
     .battery-shell {
-      position: relative; flex: 1; height: 130px;
+      position: relative; flex: 1; width: 100%;
       border: 4px solid #00e676; border-radius: 16px;
       background: rgba(2, 24, 18, 0.55);
       box-shadow: 0 0 24px rgba(0, 230, 118, 0.15), inset 0 0 18px rgba(0, 230, 118, 0.06);
       overflow: hidden;
     }
-    .battery-h-fill {
-      position: absolute; top: 5px; bottom: 5px; left: 5px; width: 71%;
-      background: linear-gradient(180deg, #4caf50 0%, #00e676 55%, #00c853 100%);
-      border-radius: 10px;
-      transition: width 1.2s ease;
-      overflow: hidden;
+    .battery-bars {
+      position: absolute; inset: 7px;
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 5px;
     }
-    /* 填充区内部流动光效 */
-    .battery-h-fill::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.25) 48%, transparent 62%);
-      transform: translateX(-120%);
-      animation: fill-sheen 3.5s ease-in-out infinite;
+    .bar {
+      flex: 1; border-radius: 4px;
+      background: rgba(0, 230, 118, 0.07);
+      transition: background 1s ease, box-shadow 1s ease;
     }
-    @keyframes fill-sheen { 0%{transform:translateX(-120%)} 55%,100%{transform:translateX(120%)} }
-    /* 电量呼吸感 */
-    .battery-h-fill::before {
-      content: ''; position: absolute; inset: 0;
-      background: rgba(255,255,255,0.12);
-      animation: fill-breathe 2.8s ease-in-out infinite;
-    }
-    @keyframes fill-breathe { 0%,100%{opacity:0} 50%{opacity:1} }
-    .battery-cap {
-      width: 12px; height: 52px; margin-left: 5px;
-      background: linear-gradient(180deg, #00e676, #00c853);
-      border-radius: 0 7px 7px 0;
-      box-shadow: 0 0 14px rgba(0, 230, 118, 0.35);
+    .bar.on {
+      background: linear-gradient(90deg, #00c853 0%, #4caf50 55%, #00e676 100%);
+      box-shadow: 0 0 8px rgba(0, 230, 118, 0.4);
     }
     .battery-bolt {
       position: absolute; top: 50%; left: 50%;
@@ -1113,13 +1104,16 @@
           <div class="battery-main">
             <div class="battery-visual">
               <div class="battery-flex">
+                <div class="battery-cap"></div>
                 <div class="battery-shell">
-                  <div class="battery-h-fill"></div>
-                  <svg class="battery-bolt" width="52" height="52" viewBox="0 0 24 24" aria-hidden="true">
+                  <div class="battery-bars">
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                  </div>
+                  <svg class="battery-bolt" width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">
                     <polygon points="13,1 4,14 10.5,14 9,23 20,9.5 12.8,9.5" fill="#ffffff" stroke="rgba(255,255,255,0.9)" stroke-width="0.6" stroke-linejoin="round" />
                   </svg>
                 </div>
-                <div class="battery-cap"></div>
               </div>
             </div>
             <div class="battery-percent">78<span>%</span></div>
@@ -2134,7 +2128,7 @@
   // ===== Battery Dashboard Animation (平缓真实版) =====
   (function initBatteryDashboard() {
     const batPercent = document.querySelector('.battery-percent');
-    const batFill = document.querySelector('.battery-h-fill');
+    const bars = document.querySelectorAll('.battery-bars .bar');
     const powerVal = document.querySelector('.stat-card.green .stat-card-val');
     const voltageVal = document.querySelector('.stat-card.blue .stat-card-val');
     const currentVal = document.querySelector('.stat-card.orange .stat-card-val');
@@ -2153,9 +2147,17 @@
 
     function rand(min, max) { return Math.random() * (max - min) + min; }
 
+    function updateBars() {
+      const onCount = Math.round(soc / 100 * bars.length);
+      bars.forEach((b, i) => {
+        if (i >= bars.length - onCount) b.classList.add('on');
+        else b.classList.remove('on');
+      });
+    }
+
     function updateDisplay(power, voltage, current, remaining, temp) {
       if (batPercent) batPercent.innerHTML = Math.round(soc) + '<span>%</span>';
-      if (batFill) batFill.style.width = soc + '%';
+      updateBars();
       
       if (powerVal) {
         powerVal.innerHTML = power.toFixed(1) + ' <small>kW</small>';
@@ -2219,7 +2221,7 @@
         soc += (targetSoc - soc) * 0.08;
         soc = Math.max(55, Math.min(95, soc));
         if (batPercent) batPercent.innerHTML = Math.round(soc) + '<span>%</span>';
-        if (batFill) batFill.style.width = soc + '%';
+        updateBars();
       }
 
       requestAnimationFrame(animate);
